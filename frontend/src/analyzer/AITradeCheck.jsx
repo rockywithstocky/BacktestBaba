@@ -54,11 +54,11 @@ function ScoreBar({ label, score, color }) {
   const pct = Math.min(100, Math.max(0, (score / 10) * 100));
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs text-gray-400 w-20 shrink-0">{label}</span>
-      <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
+      <span className="text-xs text-slate-500 dark:text-gray-400 w-20 shrink-0">{label}</span>
+      <div className="flex-1 h-2 bg-slate-200 dark:bg-gray-800 rounded-full overflow-hidden">
         <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs font-mono font-bold text-white w-6 text-right">{score}/10</span>
+      <span className="text-xs font-mono font-bold text-slate-900 dark:text-white w-6 text-right">{score}/10</span>
     </div>
   );
 }
@@ -67,36 +67,36 @@ function TradePlanCard({ ctx }) {
   if (!ctx || !ctx.plan) return null;
   const { plan, ps } = ctx;
   return (
-    <div className="bg-[#1a1d2e] border border-[#252940] rounded-xl p-4 space-y-3">
-      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-        <span className="w-1.5 h-4 bg-indigo-400 rounded-full" />
+    <div className="bg-slate-50 dark:bg-[#1a1d2e] border border-slate-200 dark:border-[#252940] rounded-xl p-4 space-y-3">
+      <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <span className="w-1.5 h-4 bg-indigo-500 dark:bg-indigo-400 rounded-full" />
         Your Trade Plan
       </h4>
       <div className="grid grid-cols-2 gap-2">
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Position</div>
-          <div className="text-sm font-bold text-white font-mono">{fmtRS(plan.positionCost)}</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Position</div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">{fmtRS(plan.positionCost)}</div>
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Shares</div>
-          <div className="text-sm font-bold text-white font-mono">~{fmtN(plan.shares)}</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Shares</div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">~{fmtN(plan.shares)}</div>
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Target</div>
-          <div className="text-sm font-bold text-emerald-400 font-mono">+{plan.targetReturn != null ? plan.targetReturn.toFixed(1) : '?'}%</div>
-          {plan.targetPrice != null && <div className="text-[10px] text-gray-500 font-mono">{fmtRS(Math.round(plan.targetPrice))}</div>}
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Target</div>
+          <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">+{plan.targetReturn != null ? plan.targetReturn.toFixed(1) : '?'}%</div>
+          {plan.targetPrice != null && <div className="text-[10px] text-slate-500 dark:text-gray-500 font-mono">{fmtRS(Math.round(plan.targetPrice))}</div>}
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Stop</div>
-          <div className="text-sm font-bold text-red-400 font-mono">-{plan.stopLossPercent != null ? plan.stopLossPercent.toFixed(1) : '?'}%</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Stop</div>
+          <div className="text-sm font-bold text-red-600 dark:text-red-400 font-mono">-{plan.stopLossPercent != null ? plan.stopLossPercent.toFixed(1) : '?'}%</div>
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Net Gain</div>
-          <div className="text-sm font-bold text-emerald-400 font-mono">+{fmtRS(Math.round(plan.netGain))}</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Net Gain</div>
+          <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">+{fmtRS(Math.round(plan.netGain))}</div>
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5">
-          <div className="text-[10px] text-gray-500">Net Loss</div>
-          <div className="text-sm font-bold text-red-400 font-mono">-{fmtRS(Math.round(plan.netLoss))}</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Net Loss</div>
+          <div className="text-sm font-bold text-red-600 dark:text-red-400 font-mono">-{fmtRS(Math.round(plan.netLoss))}</div>
         </div>
       </div>
       <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -115,50 +115,50 @@ function MarketContextCard({ result }) {
   if (!market_context) return null;
 
   return (
-    <div className="bg-[#1a1d2e] border border-[#252940] rounded-xl p-4 space-y-3">
-      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-        <span className="w-1.5 h-4 bg-indigo-400 rounded-full" />
+    <div className="bg-slate-50 dark:bg-[#1a1d2e] border border-slate-200 dark:border-[#252940] rounded-xl p-4 space-y-3">
+      <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <span className="w-1.5 h-4 bg-indigo-500 dark:bg-indigo-400 rounded-full" />
         Live Market Context
       </h4>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="bg-[#0f1119] rounded-lg p-2.5 text-center">
-          <div className="text-[10px] text-gray-500">ADX(14)</div>
-          <div className={`text-sm font-bold font-mono ${market_context.adx != null && market_context.adx >= 25 ? 'text-emerald-400' : 'text-amber-400'}`}>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">ADX(14)</div>
+          <div className={`text-sm font-bold font-mono ${market_context.adx != null && market_context.adx >= 25 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
             {market_context.adx != null ? market_context.adx : '—'}
           </div>
-          {market_context.adx_label && <div className="text-[9px] text-gray-500">{market_context.adx_label}</div>}
+          {market_context.adx_label && <div className="text-[9px] text-slate-500 dark:text-gray-500">{market_context.adx_label}</div>}
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5 text-center">
-          <div className="text-[10px] text-gray-500">RSI(14)</div>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">RSI(14)</div>
           <div className={`text-sm font-bold font-mono ${
-            market_context.rsi != null && market_context.rsi > 70 ? 'text-red-400' :
-            market_context.rsi != null && market_context.rsi < 30 ? 'text-emerald-400' : 'text-white'
+            market_context.rsi != null && market_context.rsi > 70 ? 'text-red-600 dark:text-red-400' :
+            market_context.rsi != null && market_context.rsi < 30 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'
           }`}>
             {market_context.rsi != null ? market_context.rsi : '—'}
           </div>
-          {market_context.rsi_label && <div className="text-[9px] text-gray-500">{market_context.rsi_label}</div>}
+          {market_context.rsi_label && <div className="text-[9px] text-slate-500 dark:text-gray-500">{market_context.rsi_label}</div>}
         </div>
-        <div className="bg-[#0f1119] rounded-lg p-2.5 text-center">
-          <div className="text-[10px] text-gray-500">Volume</div>
-          <div className="text-xs font-bold font-mono text-white truncate max-w-[80px]" title={market_context.volume_insight || ''}>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+          <div className="text-[10px] text-slate-500 dark:text-gray-500">Volume</div>
+          <div className="text-xs font-bold font-mono text-slate-900 dark:text-white truncate max-w-[80px]" title={market_context.volume_insight || ''}>
             {market_context.volume_insight ? market_context.volume_insight.slice(0, 12) + (market_context.volume_insight.length > 12 ? '…' : '') : '—'}
           </div>
         </div>
       </div>
 
       {market_context.vcp_pattern && (
-        <div className="bg-[#0f1119] rounded-lg px-3 py-2">
-          <span className="text-[10px] text-gray-500">VCP Pattern: </span>
-          <span className="text-xs text-white">{market_context.vcp_pattern}</span>
+        <div className="bg-white dark:bg-[#0f1119] border border-slate-200/70 dark:border-transparent rounded-lg px-3 py-2">
+          <span className="text-[10px] text-slate-500 dark:text-gray-500">VCP Pattern: </span>
+          <span className="text-xs text-slate-900 dark:text-white">{market_context.vcp_pattern}</span>
         </div>
       )}
 
       {market_context.driving_forces && market_context.driving_forces.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[10px] text-gray-500 font-medium">Driving Forces</div>
+          <div className="text-[10px] text-slate-500 dark:text-gray-500 font-medium">Driving Forces</div>
           {market_context.driving_forces.map((f, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs text-gray-300">
+            <div key={i} className="flex items-start gap-2 text-xs text-slate-700 dark:text-gray-300">
               <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-indigo-500/60 shrink-0" />
               {f}
             </div>
@@ -167,9 +167,9 @@ function MarketContextCard({ result }) {
       )}
 
       {scoring && (
-        <div className="space-y-1.5 pt-2 border-t border-[#252940]">
+        <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-[#252940]">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-gray-500 font-medium">Risk vs Opportunity</span>
+            <span className="text-[10px] text-slate-500 dark:text-gray-500 font-medium">Risk vs Opportunity</span>
             {scoring.readiness && <ReadinessBadge readiness={scoring.readiness} />}
           </div>
           <ScoreBar label="Risk" score={scoring.risk} color="bg-red-500" />
@@ -185,15 +185,15 @@ function AiVerdictCard({ result }) {
   if (!ai_verdict && !position_check) return null;
 
   return (
-    <div className="bg-[#1a1d2e] border border-[#252940] rounded-xl p-4 space-y-3">
+    <div className="bg-slate-50 dark:bg-[#1a1d2e] border border-slate-200 dark:border-[#252940] rounded-xl p-4 space-y-3">
       {position_check && (
         <>
-          <h4 className="text-sm font-bold text-white flex items-center gap-2">
-            <span className="w-1.5 h-4 bg-indigo-400 rounded-full" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span className="w-1.5 h-4 bg-indigo-500 dark:bg-indigo-400 rounded-full" />
             AI Position Check
           </h4>
           {position_check.reasons && position_check.reasons.map((r, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs text-gray-300">
+            <div key={i} className="flex items-start gap-2 text-xs text-slate-700 dark:text-gray-300">
               <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-indigo-500/60 shrink-0" />
               {r}
             </div>
@@ -204,17 +204,17 @@ function AiVerdictCard({ result }) {
       {ai_verdict && ai_verdict.length > 0 && (
         <>
           {!position_check && (
-            <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-indigo-400 rounded-full" />
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-indigo-500 dark:bg-indigo-400 rounded-full" />
               AI Verdict
             </h4>
           )}
-          {position_check && <div className="border-t border-[#252940]" />}
+          {position_check && <div className="border-t border-slate-200 dark:border-[#252940]" />}
           <div className="space-y-1.5">
             {ai_verdict.map((v, i) => (
-              <div key={i} className={`flex items-start gap-2 text-xs ${v.startsWith('For educational purposes only') ? 'text-gray-500 italic' : 'text-gray-300'}`}>
+              <div key={i} className={`flex items-start gap-2 text-xs ${v.startsWith('For educational purposes only') ? 'text-slate-500 dark:text-gray-500 italic' : 'text-slate-700 dark:text-gray-300'}`}>
                 {v.startsWith('For educational purposes') ? (
-                  <span className="text-gray-600">ⓘ</span>
+                  <span className="text-slate-400 dark:text-gray-600">ⓘ</span>
                 ) : (
                   <span className={`mt-0.5 w-1.5 h-1.5 rounded-full shrink-0 ${
                     v.startsWith('✓') ? 'bg-emerald-500/80' :
@@ -231,14 +231,14 @@ function AiVerdictCard({ result }) {
 
       {stress_test && (
         <>
-          <div className="border-t border-[#252940]" />
-          <h4 className="text-sm font-bold text-white flex items-center gap-2">
+          <div className="border-t border-slate-200 dark:border-[#252940]" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <span className="w-1.5 h-4 bg-amber-400 rounded-full" />
             Stress Test
           </h4>
-          <div className="text-xs text-gray-300 space-y-1">
-            <p><span className="text-gray-500">Scenario: </span>{stress_test.adverse_scenario}</p>
-            <p><span className="text-gray-500">Impact: </span>{stress_test.impact_on_position}</p>
+          <div className="text-xs text-slate-700 dark:text-gray-300 space-y-1">
+            <p><span className="text-slate-500 dark:text-gray-500">Scenario: </span>{stress_test.adverse_scenario}</p>
+            <p><span className="text-slate-500 dark:text-gray-500">Impact: </span>{stress_test.impact_on_position}</p>
           </div>
         </>
       )}
@@ -250,9 +250,9 @@ function SymbolContextBar({ ctx }) {
   if (!ctx || !ctx.ps) return null;
   const { ps, symbol } = ctx;
   return (
-    <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/5 border-b border-[#252940]">
-      <Sparkles size={14} className="text-indigo-400 shrink-0" />
-      <span className="text-sm font-bold text-white font-mono">
+    <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/5 border-b border-slate-200 dark:border-[#252940]">
+      <Sparkles size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+      <span className="text-sm font-bold text-slate-900 dark:text-white font-mono">
         {symbol || 'Selected Stock'}
         {ps.n14 !== undefined && ' — '}
         {ps.avg14 != null && (
@@ -484,27 +484,27 @@ export default function AITradeCheck() {
               bottom: pos ? undefined : '6rem',
               right: pos ? undefined : '1.5rem',
             }}
-            className="z-[61] w-[380px] max-h-[620px] bg-[#0f1119] border border-[#252940] rounded-2xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden"
+            className="z-[61] w-[380px] max-h-[620px] bg-white dark:bg-[#0f1119] border border-slate-200 dark:border-[#252940] rounded-2xl shadow-2xl shadow-black/25 dark:shadow-black/60 flex flex-col overflow-hidden text-slate-900 dark:text-white"
           >
             <div
               data-drag-handle
               onPointerDown={handleDragStart}
-              className="flex items-center justify-between px-4 py-3 border-b border-[#252940] shrink-0"
+              className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-[#252940] shrink-0"
               style={{ cursor: isDragging ? 'grabbing' : 'grab', userSelect: 'none' }}
             >
               <div className="flex items-center gap-2">
-                <Sparkles size={16} className="text-indigo-400" />
-                <h2 className="text-sm font-bold text-white">AI Trade Check</h2>
+                <Sparkles size={16} className="text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">AI Trade Check</h2>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setShowSettings(!showSettings)}
-                  className={`p-1.5 rounded-lg transition-colors ${showSettings ? 'bg-indigo-500/20 text-indigo-400' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${showSettings ? 'bg-indigo-500/20 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-gray-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'}`}
                   title="Settings"
                 >
                   <Settings size={16} />
                 </button>
-                <button onClick={() => { setIsOpen(false); setShowSettings(false); }} className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-colors" title="Close">
+                <button onClick={() => { setIsOpen(false); setShowSettings(false); }} className="p-1.5 rounded-lg text-slate-500 dark:text-gray-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer" title="Close">
                   <X size={16} />
                 </button>
               </div>
@@ -514,17 +514,17 @@ export default function AITradeCheck() {
               {showSettings ? (
                 <motion.div key="settings" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="p-4 space-y-4 overflow-y-auto">
                   <div>
-                    <label className="text-xs text-gray-400 font-medium block mb-1.5">API Key</label>
+                    <label className="text-xs text-slate-600 dark:text-gray-400 font-medium block mb-1.5">API Key</label>
                     <input
                       type="password"
                       value={localApiKey}
                       onChange={e => { setLocalApiKey(e.target.value); setTestStatus(null); }}
                       placeholder="sk-..."
-                      className="w-full bg-[#1a1d2e] border border-[#252940] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 font-mono"
+                      className="w-full bg-slate-50 dark:bg-[#1a1d2e] border border-slate-300 dark:border-[#252940] rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 font-medium block mb-1.5">Model</label>
+                    <label className="text-xs text-slate-600 dark:text-gray-400 font-medium block mb-1.5">Model</label>
                     <select
                       value={localConfig.presetId}
                       onChange={e => {
@@ -532,7 +532,7 @@ export default function AITradeCheck() {
                         setLocalConfig({ presetId: preset.id, baseUrl: preset.baseUrl, model: preset.model });
                         setTestStatus(null);
                       }}
-                      className="w-full bg-[#1a1d2e] border border-[#252940] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                      className="w-full bg-slate-50 dark:bg-[#1a1d2e] border border-slate-300 dark:border-[#252940] rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                     >
                       {presets.map(p => (
                         <option key={p.id} value={p.id}>{p.name}</option>
@@ -647,8 +647,8 @@ export default function AITradeCheck() {
                     )}
 
                     {result && result.reply && (
-                      <div className="bg-[#1a1d2e] border border-[#252940] rounded-xl p-4">
-                        <p className="text-sm text-gray-200 whitespace-pre-wrap">{result.reply}</p>
+                      <div className="bg-slate-50 dark:bg-[#1a1d2e] border border-slate-200 dark:border-[#252940] rounded-xl p-4">
+                        <p className="text-sm text-slate-800 dark:text-gray-200 whitespace-pre-wrap">{result.reply}</p>
                       </div>
                     )}
 
@@ -670,7 +670,7 @@ export default function AITradeCheck() {
                     )}
                   </div>
 
-                  <div className="shrink-0 px-4 py-3 border-t border-[#252940]">
+                  <div className="shrink-0 px-4 py-3 border-t border-slate-200 dark:border-[#252940]">
                     <div className="flex gap-2">
                       <input
                         type="text"
@@ -678,7 +678,7 @@ export default function AITradeCheck() {
                         onChange={e => setFollowUp(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter' && !followUpLoading) handleSendMessage(); }}
                         placeholder={hasContext ? 'Ask a follow-up…' : 'Ask anything about trading…'}
-                        className="flex-1 bg-[#1a1d2e] border border-[#252940] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                        className="flex-1 bg-slate-50 dark:bg-[#1a1d2e] border border-slate-300 dark:border-[#252940] rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                       />
                       <button
                         onClick={handleSendMessage}

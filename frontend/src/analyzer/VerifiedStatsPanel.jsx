@@ -6,9 +6,9 @@ import { costBreakdown } from './riskEngine';
 
 function StatBox({ label, value, cls }) {
   return (
-    <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-      <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">{label}</div>
-      <div className={`text-base font-bold font-mono ${cls || 'text-white'}`}>{value}</div>
+    <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-3 text-center">
+      <div className="text-[10px] text-slate-500 dark:text-gray-500 uppercase tracking-wider mb-1">{label}</div>
+      <div className={`text-base font-bold font-mono ${cls || 'text-slate-900 dark:text-white'}`}>{value}</div>
     </div>
   );
 }
@@ -207,36 +207,36 @@ export default function VerifiedStatsPanel({ stats }) {
         </div>
       )}
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Returns by Horizon</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Returns by Horizon</h3>
         {renderHorizonTable()}
-        <p className="text-[10px] text-gray-600 mt-2">Risk score &gt;1 = good. PF = ₹ earned per ₹1 lost. Bet% = optimal position size %.</p>
+        <p className="text-[10px] text-slate-500 dark:text-gray-600 mt-2">Risk score &gt;1 = good. PF = ₹ earned per ₹1 lost. Bet% = optimal position size %.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
             14d Return Distribution
-            <Info size={13} className="inline ml-1.5 text-gray-500 cursor-help -mt-0.5 align-middle"
+            <Info size={13} className="inline ml-1.5 text-slate-400 dark:text-gray-500 cursor-help -mt-0.5 align-middle"
               title="Shows the spread of 14-day returns — from worst to best. Tight cluster = predictable. Wide spread = risky." />
           </h3>
           {renderDistribution()}
         </div>
 
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
             Risk Score by Horizon
-            <Info size={13} className="inline ml-1.5 text-gray-500 cursor-help -mt-0.5 align-middle"
+            <Info size={13} className="inline ml-1.5 text-slate-400 dark:text-gray-500 cursor-help -mt-0.5 align-middle"
               title="How consistent your returns are. 0.5 = okay, 1 = good, 2+ = excellent. Higher = less guesswork." />
           </h3>
-          <p className="text-[10px] text-gray-500 mb-2">Higher = more consistent. 1+ good, 2+ excellent.</p>
+          <p className="text-[10px] text-slate-500 dark:text-gray-500 mb-2">Higher = more consistent. 1+ good, 2+ excellent.</p>
           {renderRiskBars()}
         </div>
       </div>
 
       {s.ps && s.ps.median && (
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Entry Price</h3>
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Entry Price</h3>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <StatBox label="Typical" value={fmtRS(s.ps.median)} />
             <StatBox label="Lowest 5%" value={fmtRS(s.ps.p5)} />
@@ -251,8 +251,8 @@ export default function VerifiedStatsPanel({ stats }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">14d by Market Cap</h3>
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">14d by Market Cap</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -288,18 +288,18 @@ export default function VerifiedStatsPanel({ stats }) {
           </div>
         </div>
 
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Reversal Rate</h3>
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Reversal Rate</h3>
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-              <div className="text-[10px] text-gray-500">7d win → 90d loss</div>
-              <div className={`text-lg font-bold font-mono ${s.rr90 > 20 ? 'text-red-400' : 'text-emerald-400'}`}>
+            <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-3 text-center">
+              <div className="text-[10px] text-slate-500 dark:text-gray-500">7d win → 90d loss</div>
+              <div className={`text-lg font-bold font-mono ${s.rr90 > 20 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 {s.rr90.toFixed(1)}%
               </div>
             </div>
-            <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-              <div className="text-[10px] text-gray-500">7d win → 14d loss</div>
-              <div className={`text-lg font-bold font-mono ${s.rr14 > 15 ? 'text-red-400' : 'text-emerald-400'}`}>
+            <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-3 text-center">
+              <div className="text-[10px] text-slate-500 dark:text-gray-500">7d win → 14d loss</div>
+              <div className={`text-lg font-bold font-mono ${s.rr14 > 15 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                 {s.rr14.toFixed(1)}%
               </div>
             </div>
@@ -308,8 +308,8 @@ export default function VerifiedStatsPanel({ stats }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">By Year</h3>
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">By Year</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -342,8 +342,8 @@ export default function VerifiedStatsPanel({ stats }) {
           </div>
         </div>
 
-        <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">By Month</h3>
+        <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">By Month</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -369,23 +369,23 @@ export default function VerifiedStatsPanel({ stats }) {
         </div>
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Signal Week of Month</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Signal Week of Month</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {s.wkStats.map(w => (
-            <div key={w.week} className="bg-gray-900/50 rounded-lg p-3 text-center">
-              <div className="text-[10px] text-gray-500">{w.week}</div>
+            <div key={w.week} className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-3 text-center">
+              <div className="text-[10px] text-slate-500 dark:text-gray-500">{w.week}</div>
               <div className={`text-base font-bold font-mono ${pC(w.avg)}`}>{isFinite(w.avg) ? fmtPC(w.avg, 2) : '—'}</div>
-              <div className="text-[10px] text-gray-500">{w.n} trades</div>
+              <div className="text-[10px] text-slate-500 dark:text-gray-500">{w.n} trades</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
           Most-Signaled Stocks
-          <span className="text-xs text-gray-500 ml-2 font-normal">vs strategy baseline ({s.hstats[14] ? s.hstats[14].winRate.toFixed(0) : '?'}%)</span>
+          <span className="text-xs text-slate-500 dark:text-gray-500 ml-2 font-normal">vs strategy baseline ({s.hstats[14] ? s.hstats[14].winRate.toFixed(0) : '?'}%)</span>
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -416,9 +416,9 @@ export default function VerifiedStatsPanel({ stats }) {
         </div>
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Cost Breakdown</h3>
-        <p className="text-[10px] text-gray-500 mb-2">Per trade at {fmtRS(25000)}. Hover bars.</p>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Cost Breakdown</h3>
+        <p className="text-[10px] text-slate-500 dark:text-gray-500 mb-2">Per trade at {fmtRS(25000)}. Hover bars.</p>
         {renderCostBreakdown()}
       </div>
     </motion.div>

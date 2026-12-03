@@ -1,15 +1,14 @@
 .upload-card {
-    background: rgba(30, 41, 59, 0.6);
+    background: var(--bg-card);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border-subtle);
     border-radius: 24px;
     padding: 2.5rem;
     width: 100%;
     max-width: 650px;
     margin: 0 auto;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
-        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    box-shadow: var(--shadow-card);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
@@ -32,22 +31,20 @@
 }
 
 .upload-card:hover {
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4),
-        0 0 0 1px rgba(255, 255, 255, 0.1) inset,
-        0 0 40px rgba(59, 130, 246, 0.15);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-glass);
     transform: translateY(-2px);
 }
 
 .drop-zone {
-    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border: 2px dashed var(--border-strong);
     border-radius: 16px;
     padding: 3.5rem 1.5rem;
     text-align: center;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     cursor: pointer;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--bg-control);
 }
 
 .drop-zone.active,
@@ -101,13 +98,13 @@
 .primary-text {
     font-size: 1.125rem;
     font-weight: 600;
-    color: #e2e8f0;
+    color: var(--text-primary);
     letter-spacing: -0.01em;
 }
 
 .secondary-text {
     font-size: 0.95rem;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-weight: 400;
 }
 
@@ -185,10 +182,10 @@
 .progress-container {
     margin-top: 2rem;
     width: 100%;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-control);
     padding: 1.5rem;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
 }
 
 .progress-header {
@@ -197,7 +194,7 @@
     align-items: center;
     margin-bottom: 0.75rem;
     font-size: 0.95rem;
-    color: #cbd5e1;
+    color: var(--text-secondary);
     font-weight: 500;
 }
 
@@ -217,10 +214,10 @@
 .progress-bar-bg {
     width: 100%;
     height: 10px;
-    background: rgba(55, 65, 81, 0.6);
+    background: var(--bg-control-hover);
     border-radius: 999px;
     overflow: hidden;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3) inset;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.12) inset;
 }
 
 .progress-bar-fill {
@@ -259,7 +256,7 @@
     margin-top: 0.75rem;
     text-align: right;
     font-size: 0.875rem;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-weight: 500;
 }
 
@@ -361,8 +358,8 @@
 .entry-mode-section {
     margin-top: 1.5rem;
     padding: 1.25rem 1.5rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-control);
+    border: 1px solid var(--border-subtle);
     border-radius: 14px;
 }
 
@@ -376,14 +373,14 @@
 .entry-mode-label {
     font-size: 0.875rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--text-primary);
     letter-spacing: 0.02em;
     text-transform: uppercase;
 }
 
 .entry-mode-hint {
     font-size: 0.75rem;
-    color: #64748b;
+    color: var(--text-faint);
 }
 
 .entry-mode-toggle {
@@ -393,30 +390,31 @@
 
 .mode-btn {
     flex: 1;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border-subtle);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    color: #94a3b8;
+    background: var(--bg-control);
+    color: var(--text-muted);
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
 }
 
 .mode-btn:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #cbd5e1;
-    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--bg-control-hover);
 }
 
 .mode-btn.active {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
-    border-color: rgba(139, 92, 246, 0.4);
-    color: #e2e8f0;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(139, 92, 246, 0.18) 100%);
+    border-color: rgba(139, 92, 246, 0.45);
+    color: var(--text-primary);
     box-shadow: 0 0 20px rgba(139, 92, 246, 0.15), 0 0 0 1px rgba(139, 92, 246, 0.3) inset;
 }
 

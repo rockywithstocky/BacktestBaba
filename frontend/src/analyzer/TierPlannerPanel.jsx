@@ -16,17 +16,17 @@ function TierCard({ name, cfg, selected, onClick, budget }) {
   return (
     <button
       onClick={avail ? onClick : undefined}
-      className={`flex-1 p-3 rounded-lg border text-left transition-all ${
-        !avail ? 'opacity-40 cursor-not-allowed border-white/5' :
-        selected ? 'border-blue-500 bg-blue-500/10' : 'border-white/10 bg-gray-800/30 hover:border-gray-500'
+      className={`flex-1 p-3 rounded-lg border text-left transition-all cursor-pointer ${
+        !avail ? 'opacity-40 cursor-not-allowed border-slate-200 dark:border-white/5' :
+        selected ? 'border-blue-500 bg-blue-500/10' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-gray-800/30 hover:border-slate-400 dark:hover:border-gray-500'
       }`}
     >
-      <div className="text-sm font-bold text-white">{TIER_LABELS[name]}</div>
-      <div className="text-[10px] text-gray-500 mb-1">{cfg.desc}</div>
-      <div className="text-lg font-bold font-mono text-white">{fmtRS(cfg.size)}</div>
-      <div className="text-[10px] text-gray-500">per position</div>
-      <div className="text-xs text-gray-400 mt-1">{cfg.positions} positions</div>
-      <div className="text-xs text-gray-500">₹{cfg.deployed.toLocaleString('en-IN')} deployed</div>
+      <div className="text-sm font-bold text-slate-900 dark:text-white">{TIER_LABELS[name]}</div>
+      <div className="text-[10px] text-slate-500 dark:text-gray-500 mb-1">{cfg.desc}</div>
+      <div className="text-lg font-bold font-mono text-slate-900 dark:text-white">{fmtRS(cfg.size)}</div>
+      <div className="text-[10px] text-slate-500 dark:text-gray-500">per position</div>
+      <div className="text-xs text-slate-600 dark:text-gray-400 mt-1">{cfg.positions} positions</div>
+      <div className="text-xs text-slate-500 dark:text-gray-500">₹{cfg.deployed.toLocaleString('en-IN')} deployed</div>
       {!avail && (
         <div className="text-[10px] text-amber-400 mt-1">
           Needs {name === 'balanced' ? '₹20,000+' : '₹60,000+'}
@@ -135,9 +135,9 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
         <div className="flex items-center gap-2 flex-wrap mb-4">
-          <label className="text-sm font-semibold text-white whitespace-nowrap">Your capital</label>
+          <label className="text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap">Your capital</label>
           <input
             type="text"
             value={plannerCapital.toLocaleString('en-IN')}
@@ -145,7 +145,7 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
               const v = parseInt(e.target.value.replace(/[^0-9]/g, '')) || 0;
               setPlannerCapital(Math.max(2000, v));
             }}
-            className="w-36 bg-gray-700/50 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-36 bg-white dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm text-slate-900 dark:text-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           />
         </div>
 
@@ -172,8 +172,8 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
         <StatBox label="Worst drawdown" value={`${fmtRS(Math.round(sD))} (${sDP.toFixed(1)}%)`} cls="text-red-400" />
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Return Projection</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Return Projection</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <StatBox label={`Raw return (${rL})`} value={fmtPC(rP, 2)} cls={rP >= 0 ? 'text-emerald-400' : 'text-red-400'} />
           <StatBox label="Cost per trade" value={`${fmtRS(Math.round(totalCost))} (${costPct.toFixed(2)}%)`} cls="text-red-400" />
@@ -204,8 +204,8 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
         )}
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Risk Budget</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Risk Budget</h3>
         {budget && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <StatBox label="Risk per trade" value={fmtRS(Math.round(budget.riskPerTrade))} cls="text-amber-400" />
@@ -215,8 +215,8 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
         )}
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-3">Cost Breakdown at {fmtRS(sz)}</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Cost Breakdown at {fmtRS(sz)}</h3>
         <div className="flex h-5 rounded-md overflow-hidden mb-2 text-[9px] font-bold">
           {[
             { l: 'STT', v: costInfo.stt, c: '#3B82F6' },
@@ -236,12 +236,12 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
         <p className="text-[10px] text-gray-500">Total: {fmtRS(Math.round(costInfo.total))} ({costInfo.pct.toFixed(2)}% of position)</p>
       </div>
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-2">Example Trade</h3>
-        <p className="text-xs text-gray-400">
-          At {fmtRS(sz)} buying a stock at {fmtRS(mP)}: <strong className="text-white">~{eSh} shares</strong>.
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2">Example Trade</h3>
+        <p className="text-xs text-slate-600 dark:text-gray-400">
+          At {fmtRS(sz)} buying a stock at {fmtRS(mP)}: <strong className="text-slate-900 dark:text-white">~{eSh} shares</strong>.
           At avg return ({fmtPC(rP, 2)}): gross={fmtRS(Math.round(eGr))}, after costs={fmtRS(Math.round(eNt))},
-          after STCG=<strong className="text-white">{fmtRS(Math.round(eTx))}</strong>.
+          after STCG=<strong className="text-slate-900 dark:text-white">{fmtRS(Math.round(eTx))}</strong>.
         </p>
         {riskPlan && (
           <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -266,8 +266,8 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
         </div>
       )}
 
-      <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-        <h3 className="text-sm font-semibold text-white mb-2">Before You Start</h3>
+      <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-2">Before You Start</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
           {[
             'Broker supports GTT stop-loss orders',
@@ -276,13 +276,13 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
             'Capital can stay invested up to 90 days',
             'Stop-loss can slip past set price at circuit limit',
           ].map((item, i) => (
-            <div key={i} className="flex items-center gap-2 text-gray-400">
+            <div key={i} className="flex items-center gap-2 text-slate-600 dark:text-gray-400">
               <CheckCircle size={12} className="text-emerald-500 shrink-0" />
               {item}
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-gray-600 mt-2">{TIER_FOCUS[selectedTier]}. Stop: {stP}%.</p>
+        <p className="text-[10px] text-slate-500 dark:text-gray-600 mt-2">{TIER_FOCUS[selectedTier]}. Stop: {stP}%.</p>
       </div>
     </motion.div>
   );
@@ -290,18 +290,18 @@ export default function TierPlannerPanel({ stats, capital, riskPercent }) {
 
 function StatBox({ label, value, cls }) {
   return (
-    <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-      <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">{label}</div>
-      <div className={`text-base font-bold font-mono ${cls || 'text-white'}`}>{value}</div>
+    <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-3 text-center">
+      <div className="text-[10px] text-slate-500 dark:text-gray-500 uppercase tracking-wider mb-1">{label}</div>
+      <div className={`text-base font-bold font-mono ${cls || 'text-slate-900 dark:text-white'}`}>{value}</div>
     </div>
   );
 }
 
 function RiskMini({ label, value, cls }) {
   return (
-    <div className="bg-gray-900/30 rounded p-2 text-center">
-      <div className="text-[10px] text-gray-500">{label}</div>
-      <div className={`text-xs font-bold font-mono ${cls || 'text-white'}`}>{value}</div>
+    <div className="bg-white dark:bg-gray-900/30 border border-slate-200/70 dark:border-transparent rounded p-2 text-center">
+      <div className="text-[10px] text-slate-500 dark:text-gray-500">{label}</div>
+      <div className={`text-xs font-bold font-mono ${cls || 'text-slate-900 dark:text-white'}`}>{value}</div>
     </div>
   );
 }

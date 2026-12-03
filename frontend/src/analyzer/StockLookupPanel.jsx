@@ -95,7 +95,7 @@ export default function StockLookupPanel({ stats, capital, riskPercent, stopLoss
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={hasList ? "Filter symbols..." : "Enter symbol (e.g. RELIANCE)"}
-            className="w-full bg-gray-700/50 border border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 font-mono"
+            className="w-full bg-slate-100 dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 font-mono"
           />
         </div>
       </div>
@@ -118,16 +118,16 @@ export default function StockLookupPanel({ stats, capital, riskPercent, stopLoss
                 <button
                   key={stock.symbol}
                   onClick={() => handleSelectSymbol(stock.symbol, stock.trades[0]?.entry_price || null)}
-                  className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
+                  className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-emerald-500/10 border-l-2 border-emerald-500'
-                      : 'bg-gray-900/50 hover:bg-gray-800/70 border-l-2 border-transparent'
+                      : 'bg-slate-100/80 dark:bg-gray-900/50 hover:bg-slate-200/70 dark:hover:bg-gray-800/70 border-l-2 border-transparent'
                   }`}
                 >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-emerald-400' : 'bg-gray-600'}`} />
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-slate-400 dark:bg-gray-600'}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-mono font-semibold text-white">{stock.symbol}</span>
+                      <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white">{stock.symbol}</span>
                       <span className="text-[10px] text-gray-500">{stock.count} sig{stock.count !== 1 ? 's' : ''}</span>
                       {isLowConfidence && (
                         <span className="text-[10px] text-amber-400 font-medium">⚠️ low confidence</span>
@@ -158,44 +158,44 @@ export default function StockLookupPanel({ stats, capital, riskPercent, stopLoss
       <AnimatePresence mode="wait">
         {symbolData ? (
           <motion.div key="found" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-            <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
+            <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
               <div className="flex items-center gap-3 mb-3 flex-wrap">
                 <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${TIER_BADGE[symbolData.ps.tier] || 'bg-gray-500/20 text-gray-400'}`}>
                   {symbolData.ps.tier}
                 </span>
-                <h3 className="text-lg font-bold text-white font-mono">{activeSymbol}</h3>
-                <span className="text-sm text-gray-400">{symbolData.ps.n} trade{symbolData.ps.n !== 1 ? 's' : ''}</span>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-mono">{activeSymbol}</h3>
+                <span className="text-sm text-slate-500 dark:text-gray-400">{symbolData.ps.n} trade{symbolData.ps.n !== 1 ? 's' : ''}</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 {isFinite(symbolData.ps.avg14) && (
-                  <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                    <div className="text-[10px] text-gray-500">Avg 14d</div>
-                    <div className={`text-sm font-bold font-mono ${symbolData.ps.avg14 >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                  <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-gray-500">Avg 14d</div>
+                    <div className={`text-sm font-bold font-mono ${symbolData.ps.avg14 >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {fmtPC(symbolData.ps.avg14, 2)}
                     </div>
                   </div>
                 )}
                 {isFinite(symbolData.ps.win14) && (
-                  <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                    <div className="text-[10px] text-gray-500">Win rate</div>
-                    <div className={`text-sm font-bold font-mono ${symbolData.ps.win14 >= 50 ? 'text-emerald-400' : 'text-red-400'}`}>
+                  <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-gray-500">Win rate</div>
+                    <div className={`text-sm font-bold font-mono ${symbolData.ps.win14 >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                       {symbolData.ps.win14.toFixed(1)}%
                     </div>
                   </div>
                 )}
                 {isFinite(symbolData.ps.sharpe14) && (
-                  <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                    <div className="text-[10px] text-gray-500">Risk score <Info size={11} className="inline text-gray-600 cursor-help -mt-0.5 align-middle" title="How consistently this stock performs. Higher = more predictable. Compare across stocks." /></div>
-                    <div className="text-sm font-bold font-mono text-white">
+                  <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-gray-500">Risk score <Info size={11} className="inline text-slate-400 dark:text-gray-600 cursor-help -mt-0.5 align-middle" title="How consistently this stock performs. Higher = more predictable. Compare across stocks." /></div>
+                    <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
                       {symbolData.ps.sharpe14.toFixed(2)}
                     </div>
                   </div>
                 )}
                 {isFinite(symbolData.ps.medPrice) && (
-                  <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                    <div className="text-[10px] text-gray-500">Entry price</div>
-                    <div className="text-sm font-bold font-mono text-white">
+                  <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                    <div className="text-[10px] text-slate-500 dark:text-gray-500">Entry price</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
                       {fmtRS(symbolData.ps.medPrice)}
                     </div>
                   </div>
@@ -225,37 +225,37 @@ export default function StockLookupPanel({ stats, capital, riskPercent, stopLoss
               )}
             </div>
 
-            <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
-              <h4 className="text-sm font-semibold text-white mb-3">
+            <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
                 Risk Plan for {activeSymbol}
-                <span className="text-xs text-gray-500 ml-2 font-normal">
+                <span className="text-xs text-slate-500 dark:text-gray-500 ml-2 font-normal">
                   ({selectedTier === 'growth' ? '4-way ladder' : selectedTier === 'balanced' ? 'Stops by horizon' : 'Single exit'})
                 </span>
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Position</div>
-                  <div className="text-sm font-bold text-white font-mono">{fmtRS(symbolData.plan.positionCost)}</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Position</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">{fmtRS(symbolData.plan.positionCost)}</div>
                 </div>
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Shares</div>
-                  <div className="text-sm font-bold text-white font-mono">~{symbolData.plan.shares}</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Shares</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">~{symbolData.plan.shares}</div>
                 </div>
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Target</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono">+{symbolData.plan.targetReturn.toFixed(1)}%</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Target</div>
+                  <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">+{symbolData.plan.targetReturn.toFixed(1)}%</div>
                 </div>
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Stop</div>
-                  <div className="text-sm font-bold text-red-400 font-mono">-{symbolData.plan.stopLossPercent}%</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Stop</div>
+                  <div className="text-sm font-bold text-red-600 dark:text-red-400 font-mono">-{symbolData.plan.stopLossPercent}%</div>
                 </div>
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Net gain</div>
-                  <div className="text-sm font-bold text-emerald-400 font-mono">+{fmtRS(Math.round(symbolData.plan.netGain))}</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Net gain</div>
+                  <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">+{fmtRS(Math.round(symbolData.plan.netGain))}</div>
                 </div>
-                <div className="bg-gray-900/50 rounded-lg p-2.5 text-center">
-                  <div className="text-[10px] text-gray-500">Net loss</div>
-                  <div className="text-sm font-bold text-red-400 font-mono">-{fmtRS(Math.round(symbolData.plan.netLoss))}</div>
+                <div className="bg-white dark:bg-gray-900/50 border border-slate-200/70 dark:border-transparent rounded-lg p-2.5 text-center">
+                  <div className="text-[10px] text-slate-500 dark:text-gray-500">Net loss</div>
+                  <div className="text-sm font-bold text-red-600 dark:text-red-400 font-mono">-{fmtRS(Math.round(symbolData.plan.netLoss))}</div>
                 </div>
               </div>
 
@@ -292,19 +292,19 @@ export default function StockLookupPanel({ stats, capital, riskPercent, stopLoss
             </div>
 
             {symbolData.st.length > 0 && (
-              <div className="bg-gray-800/30 border border-white/5 rounded-xl p-4">
+              <div className="bg-slate-50 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-sm font-semibold text-white">Signal Timeline</h4>
-                  <span className="text-[10px] text-gray-500">Last {Math.min(10, symbolData.st.length)} of {symbolData.st.length}</span>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">Signal Timeline</h4>
+                  <span className="text-[10px] text-slate-500 dark:text-gray-500">Last {Math.min(10, symbolData.st.length)} of {symbolData.st.length}</span>
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
                   {[...symbolData.st]
                     .sort((a, b) => (b.signal_date || '').localeCompare(a.signal_date || ''))
                     .slice(0, 10)
                     .map((t, i) => (
-                      <div key={i} className="flex justify-between items-center px-2.5 py-1.5 bg-gray-900/30 rounded text-xs font-mono">
-                        <span className="text-gray-400">{t.signal_date}</span>
-                        <span className={t.return_14d >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                      <div key={i} className="flex justify-between items-center px-2.5 py-1.5 bg-white dark:bg-gray-900/30 rounded text-xs font-mono">
+                        <span className="text-slate-600 dark:text-gray-400">{t.signal_date}</span>
+                        <span className={t.return_14d >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
                           {formatPercent(t.return_14d)}
                         </span>
                       </div>

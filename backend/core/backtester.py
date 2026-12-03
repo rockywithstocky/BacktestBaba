@@ -10,7 +10,7 @@ from typing import List, Dict, Optional
 from .data_provider import DataProvider
 from .symbol_resolver import SymbolResolver
 from ..utils.date_utils import parse_date, get_next_trading_day, get_future_trading_day
-from ..models.schemas import SignalResult, BacktestReport
+from ..models.schemas import DailyBar, SignalResult, BacktestReport
 from ..config import Limits
 from ..persistence import PersistenceBackend
 
@@ -34,6 +34,66 @@ def _extract_csv_metadata(signal: dict) -> dict:
                 result[target_key] = str(val).strip()
                 break
     return result
+
+
+def _to_scalar_float(val) -> Optional[float]:
+    """Safely coerce a scalar or Series cell to a 2-decimal float."""
+    if isinstance(val, pd.Series):
+        non_na = val.dropna()
+        if non_na.empty:
+            return None
+        val = non_na.iloc[-1]
+    if val is None or pd.isna(val):
+        return None
+    return round(float(val), 2)
+
+
+def _extract_daily_week_bars(
+    df: pd.DataFrame,
+    anchor_ts: datetime,
+    signal_close_price,
+):
+    """Extract up to 5 consecutive trading sessions (D+1..D+5) after signal_date
+    and compute Buy-Today-Sell-Tomorrow (D+1 vs signal close) snapshot returns.
+    """
+    if df is None or df.empty or "Close" not in df.columns:
+        return None, None, None
+
+    close_col = df["Close"].iloc[:, -1] if isinstance(df["Close"], pd.DataFrame) else df["Close"]
+    future = df.loc[(df.index > anchor_ts) & close_col.notna()].iloc[:5]
+    if future.empty:
+        return None, None, None
+
+    has_open = "Open" in future.columns
+    has_high = "High" in future.columns
+    has_low = "Low" in future.columns
+
+    bars: List[DailyBar] = []
+    for day_idx, (dt, row) in enumerate(future.iterrows(), start=1):
+        close_val = _to_scalar_float(row["Close"])
+        if close_val is None:
+            continue
+        bars.append(DailyBar(
+            day=day_idx,
+            date=dt.strftime("%Y-%m-%d"),
+            open=_to_scalar_float(row["Open"]) if has_open else None,
+            high=_to_scalar_float(row["High"]) if has_high else None,
+            low=_to_scalar_float(row["Low"]) if has_low else None,
+            close=close_val,
+        ))
+
+    if not bars:
+        return None, None, None
+
+    base_close = _to_scalar_float(signal_close_price)
+    btst_ret = None
+    btst_high_ret = None
+    if base_close and base_close > 0:
+        btst_ret = round(((bars[0].close - base_close) / base_close) * 100, 2)
+        if bars[0].high is not None:
+            btst_high_ret = round(((bars[0].high - base_close) / base_close) * 100, 2)
+
+    return bars, btst_ret, btst_high_ret
 
 
 class Backtester:
@@ -321,7 +381,7 @@ class Backtester:
             date_str = p_sig["date_str"]
 
             # ── Row-hash cache: skip yfinance + computation if this signal was already computed ──
-            row_hash_input = f"{resolved_symbol}|{date_str}|{entry_mode}|{duration}"
+            row_hash_input = f"{resolved_symbol}|{date_str}|{entry_mode}|{duration}|v2"
             row_hash = hashlib.sha256(row_hash_input.encode()).hexdigest()
             cached_result = DataProvider.get_cached_result(row_hash)
             horizons = sorted(list(set([7, 14, 30, 45, 60, 90, duration])))
@@ -335,12 +395,13 @@ class Backtester:
                     for h in horizons
                     if h <= duration
                 )
-                if all_filled:
+                if all_filled and res.daily_week is not None:
                     logger.debug("Row-hash HIT for %s (%s)", resolved_symbol, date_str)
                 else:
                     logger.debug("Row-hash incomplete for %s (%s), recomputing", resolved_symbol, date_str)
                     cached_result = None
-            else:
+
+            if cached_result is None:
                 # Data path: Phase B populated per-symbol cache via persist_symbol_data().
                 # get_ticker_data() checks this cache first (0 API cost on cache hit),
                 # falls back to yfinance API only if cache miss or insufficient range.
@@ -385,23 +446,39 @@ class Backtester:
                                       if signal_trading_day is not None
                                       else None)
 
-                # Entry Date (always NEXT trading day after signal_date)
-                entry_date = get_future_trading_day(signal_date, df)
-                if not entry_date:
-                     results.append(SignalResult(
-                        symbol=resolved_symbol,
-                        signal_date=signal_date.strftime("%Y-%m-%d"),
-                        entry_price=0.0,
-                        entry_mode=entry_mode,
-                        status="No Entry Data"
-                    ))
-                     continue
-
-                # Entry Price (mode-dependent)
-                if entry_mode == "next_open":
-                    entry_price = df.loc[entry_date]["Open"]
-                else:
+                # Entry Date & Price (mode-dependent)
+                if entry_mode == "same_close":
+                    entry_date = signal_trading_day
+                    if not entry_date:
+                        results.append(SignalResult(
+                            symbol=resolved_symbol,
+                            signal_date=signal_date.strftime("%Y-%m-%d"),
+                            entry_price=0.0,
+                            entry_mode=entry_mode,
+                            status="No Entry Data"
+                        ))
+                        continue
                     entry_price = df.loc[entry_date]["Close"]
+                else:
+                    entry_date = get_future_trading_day(signal_date, df)
+                    if not entry_date:
+                        results.append(SignalResult(
+                            symbol=resolved_symbol,
+                            signal_date=signal_date.strftime("%Y-%m-%d"),
+                            entry_price=0.0,
+                            entry_mode=entry_mode,
+                            status="No Entry Data"
+                        ))
+                        continue
+
+                    if entry_mode == "next_open":
+                        entry_price = df.loc[entry_date]["Open"]
+                    elif entry_mode == "next_avg":
+                        open_p = float(df.loc[entry_date]["Open"])
+                        close_p = float(df.loc[entry_date]["Close"])
+                        entry_price = (open_p + close_p) / 2.0
+                    else:
+                        entry_price = df.loc[entry_date]["Close"]
 
                 normalized_signal_date = signal_date.strftime("%Y-%m-%d")
                 res = SignalResult(
@@ -453,6 +530,13 @@ class Backtester:
                         max_low_idx = window_df["Low"].idxmin()
                         if pd.notna(max_low_idx):
                             res.max_low_date = max_low_idx.strftime("%Y-%m-%d")
+
+                # Extract full trading week daily bars (D+1..D+5) & BTST snapshot
+                anchor_ts = signal_trading_day if signal_trading_day is not None else pd.Timestamp(signal_date)
+                daily_bars, btst_ret, btst_high_ret = _extract_daily_week_bars(df, anchor_ts, signal_close_price)
+                res.daily_week = daily_bars
+                res.btst_return_1d = btst_ret
+                res.btst_high_return_1d = btst_high_ret
 
                 all_filled = all(
                     getattr(res, f"return_{h}d", None) is not None
@@ -555,6 +639,115 @@ class Backtester:
                 logger.exception("Latest price integration failed (non-blocking)")
 
         return report
+
+    @staticmethod
+    async def hydrate_daily_week_on_trades(trades: List[dict]) -> List[dict]:
+        """Populate D+1..D+5 daily_week bars & missing signal_close_price on serialized trade dicts.
+        Used for existing saved reports / L2 DB hits without re-uploading CSV.
+        """
+        if not trades:
+            return trades
+
+        needs_hydration = [
+            t for t in trades
+            if t.get("status") == "Success"
+            and t.get("symbol")
+            and t.get("signal_date")
+            and not t.get("daily_week")
+        ]
+        if not needs_hydration:
+            return trades
+
+        # Resolve any raw tickers that don't yet carry an exchange suffix
+        raw_needed = list({
+            t["symbol"] for t in needs_hydration
+            if not (t["symbol"].endswith(".NS") or t["symbol"].endswith(".BO"))
+        })
+        resolved_map = {}
+        if raw_needed:
+            try:
+                resolved_map = await asyncio.wait_for(
+                    asyncio.to_thread(SymbolResolver.batch_resolve, raw_needed),
+                    timeout=20,
+                )
+            except Exception:
+                logger.warning("hydrate_daily_week_on_trades: batch_resolve failed", exc_info=True)
+
+        # Group required min/max date bounds per symbol to minimize yfinance calls
+        bounds = {}
+        for t in needs_hydration:
+            sym = resolved_map.get(t["symbol"]) or t["symbol"]
+            try:
+                sig_dt = parse_date(str(t["signal_date"])[:10])
+            except Exception:
+                continue
+            end_dt = sig_dt + timedelta(days=45)
+            prev = bounds.get(sym)
+            if prev is None:
+                bounds[sym] = [sig_dt, end_dt]
+            else:
+                if sig_dt < prev[0]:
+                    prev[0] = sig_dt
+                if end_dt > prev[1]:
+                    prev[1] = end_dt
+
+        sem = asyncio.Semaphore(Limits.MAX_CONCURRENCY_METADATA)
+        symbol_dfs = {}
+
+        async def fetch_sym_df(sym, start_dt, end_dt):
+            async with sem:
+                try:
+                    df = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            DataProvider.get_ticker_data,
+                            sym,
+                            start_dt.strftime("%Y-%m-%d"),
+                            end_dt.strftime("%Y-%m-%d"),
+                        ),
+                        timeout=20,
+                    )
+                    if df is not None and not df.empty:
+                        df = df.copy()
+                        df.index = pd.to_datetime(df.index).tz_localize(None)
+                    symbol_dfs[sym] = df
+                except Exception:
+                    logger.debug("hydrate_daily_week fetch failed for %s", sym, exc_info=True)
+                    symbol_dfs[sym] = None
+
+        await asyncio.gather(*(fetch_sym_df(sym, b[0], b[1]) for sym, b in bounds.items()))
+
+        for t in needs_hydration:
+            sym = resolved_map.get(t["symbol"]) or t["symbol"]
+            df = symbol_dfs.get(sym)
+            if df is None or df.empty:
+                continue
+            try:
+                sig_dt = parse_date(str(t["signal_date"])[:10])
+            except Exception:
+                continue
+
+            sig_trading_day = get_next_trading_day(sig_dt, df)
+            sig_close = t.get("signal_close_price")
+            if sig_close is None and sig_trading_day is not None and "Close" in df.columns:
+                sig_close = _to_scalar_float(df.loc[sig_trading_day]["Close"])
+                if sig_close is not None:
+                    t["signal_close_price"] = sig_close
+
+            anchor_ts = sig_trading_day if sig_trading_day is not None else pd.Timestamp(sig_dt)
+            bars, btst_ret, btst_high_ret = _extract_daily_week_bars(df, anchor_ts, sig_close)
+            if bars:
+                t["daily_week"] = [b.model_dump() for b in bars]
+                t["btst_return_1d"] = btst_ret
+                t["btst_high_return_1d"] = btst_high_ret
+
+            # Derive missing exit prices cleanly if entry_price + return exist
+            entry_p = t.get("entry_price")
+            if entry_p and entry_p > 0:
+                for h_key in ("7d", "30d"):
+                    if t.get(f"exit_price_{h_key}") is None and t.get(f"return_{h_key}") is not None:
+                        t[f"exit_price_{h_key}"] = round(float(entry_p) * (1.0 + float(t[f"return_{h_key}"]) / 100.0), 2)
+
+        return trades
 
 
 

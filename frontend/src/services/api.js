@@ -190,3 +190,14 @@ export const fetchUploads = async () => {
         return { results: [], total: 0 };
     }
 };
+
+export const hydrateDailyWeekPrices = async (trades) => {
+    const token = getToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const { data } = await axios.post(
+        `${API_URL}/backtest/daily-week`,
+        { trades },
+        { headers, timeout: 60000 }
+    );
+    return Array.isArray(data?.trades) ? data.trades : [];
+};

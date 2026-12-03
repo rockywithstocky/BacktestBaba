@@ -29,7 +29,7 @@ class FileHashCache:
 
     @staticmethod
     def get(file_hash: str, entry_mode: str) -> Optional[Dict[str, Any]]:
-        key = f"report_{file_hash}_{entry_mode}"
+        key = f"report_v2_{file_hash}_{entry_mode}"
         if key in _cache:
             logger.info("File hash cache HIT: %s", key[:40])
             return _cache[key]
@@ -38,7 +38,7 @@ class FileHashCache:
 
     @staticmethod
     def set(file_hash: str, entry_mode: str, report_dict: Dict[str, Any]):
-        key = f"report_{file_hash}_{entry_mode}"
+        key = f"report_v2_{file_hash}_{entry_mode}"
         num_trades = len(report_dict.get("trades", []))
         _cache.set(key, report_dict, expire=CacheTTL.FILE_HASH_REPORT)
         logger.info(
@@ -49,7 +49,7 @@ class FileHashCache:
     @staticmethod
     def delete(file_hash: str, entry_mode: str):
         """Remove a cached report by file_hash + entry_mode."""
-        key = f"report_{file_hash}_{entry_mode}"
+        key = f"report_v2_{file_hash}_{entry_mode}"
         if key in _cache:
             del _cache[key]
             logger.info("File hash cache DELETED: %s", key[:40])

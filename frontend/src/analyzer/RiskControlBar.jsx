@@ -54,7 +54,7 @@ export default function RiskControlBar({ capital, riskPercent, stopLossPercent, 
           <select
             value={riskPercent}
             onChange={e => onChange({ riskPercent: +e.target.value })}
-            className="w-full bg-gray-700/50 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-full bg-slate-100 dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             {RISK_OPTIONS.map(v => (
               <option key={v} value={v}>{v}%</option>
@@ -70,7 +70,7 @@ export default function RiskControlBar({ capital, riskPercent, stopLossPercent, 
           <select
             value={stopLossPercent}
             onChange={e => onChange({ stopLossPercent: +e.target.value })}
-            className="w-full bg-gray-700/50 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-full bg-slate-100 dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             {STOP_OPTIONS.map(v => (
               <option key={v} value={v}>{v}%</option>
@@ -86,7 +86,7 @@ export default function RiskControlBar({ capital, riskPercent, stopLossPercent, 
           <select
             value={rrRatio}
             onChange={e => onChange({ rrRatio: +e.target.value })}
-            className="w-full bg-gray-700/50 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-full bg-slate-100 dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg px-2 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             {RR_OPTIONS.map(v => (
               <option key={v} value={v}>1:{v}</option>
@@ -106,7 +106,7 @@ export default function RiskControlBar({ capital, riskPercent, stopLossPercent, 
             onChange={handlePriceChange}
             onBlur={handlePriceBlur}
             placeholder="300"
-            className="w-full bg-gray-700/50 border border-white/10 rounded-lg pl-6 pr-2 py-1.5 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-full bg-slate-100 dark:bg-gray-700/50 border border-slate-300 dark:border-white/10 rounded-lg pl-6 pr-2 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           />
         </div>
       </div>
@@ -117,30 +117,30 @@ export default function RiskControlBar({ capital, riskPercent, stopLossPercent, 
         animate={{ opacity: 1 }}
         className="grid grid-cols-4 gap-1.5"
       >
-        <div className="bg-gray-900/50 rounded-lg p-2 text-center">
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">Position</div>
-          <div className="text-xs font-bold text-white font-mono">
+        <div className="bg-slate-100 dark:bg-gray-900/50 rounded-lg p-2 text-center">
+          <div className="text-[9px] text-slate-500 dark:text-gray-500 uppercase tracking-wider">Position</div>
+          <div className="text-xs font-bold text-slate-900 dark:text-white font-mono">
             ₹{riskPlan.positionCost.toLocaleString('en-IN')}
           </div>
         </div>
-        <div className="bg-gray-900/50 rounded-lg p-2 text-center">
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">Target</div>
-          <div className="text-xs font-bold text-emerald-400 font-mono">
+        <div className="bg-slate-100 dark:bg-gray-900/50 rounded-lg p-2 text-center">
+          <div className="text-[9px] text-slate-500 dark:text-gray-500 uppercase tracking-wider">Target</div>
+          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
             +{riskPlan.targetReturn.toFixed(1)}%
           </div>
-          <div className="text-[9px] text-gray-600">
+          <div className="text-[9px] text-slate-500 dark:text-gray-600">
             ₹{Math.round(riskPlan.targetPrice).toLocaleString('en-IN')}
           </div>
         </div>
-        <div className="bg-gray-900/50 rounded-lg p-2 text-center">
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">Gain</div>
-          <div className="text-xs font-bold text-emerald-400 font-mono">
+        <div className="bg-slate-100 dark:bg-gray-900/50 rounded-lg p-2 text-center">
+          <div className="text-[9px] text-slate-500 dark:text-gray-500 uppercase tracking-wider">Gain</div>
+          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
             +₹{Math.round(riskPlan.netGain).toLocaleString('en-IN')}
           </div>
         </div>
-        <div className="bg-gray-900/50 rounded-lg p-2 text-center">
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">Loss</div>
-          <div className="text-xs font-bold text-red-400 font-mono">
+        <div className="bg-slate-100 dark:bg-gray-900/50 rounded-lg p-2 text-center">
+          <div className="text-[9px] text-slate-500 dark:text-gray-500 uppercase tracking-wider">Loss</div>
+          <div className="text-xs font-bold text-red-600 dark:text-red-400 font-mono">
             -₹{Math.round(riskPlan.netLoss).toLocaleString('en-IN')}
           </div>
         </div>

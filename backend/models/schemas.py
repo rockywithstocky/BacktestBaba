@@ -6,6 +6,14 @@ class BacktestRequest(BaseModel):
     # This model might be used if we parse CSV in frontend, but likely we parse in backend
     pass
 
+class DailyBar(BaseModel):
+    day: int
+    date: str
+    open: Optional[float] = None
+    high: Optional[float] = None
+    low: Optional[float] = None
+    close: float
+
 class SignalResult(BaseModel):
     symbol: str
     signal_date: str
@@ -39,6 +47,11 @@ class SignalResult(BaseModel):
     max_high_date: Optional[str] = None
     max_low_90d: Optional[float] = None
     max_low_date: Optional[str] = None
+
+    # Full-week daily bars (D+1..D+5 trading sessions after signal) & BTST snapshot
+    daily_week: Optional[List[DailyBar]] = None
+    btst_return_1d: Optional[float] = None
+    btst_high_return_1d: Optional[float] = None
     
     # Metadata
     sector: Optional[str] = None

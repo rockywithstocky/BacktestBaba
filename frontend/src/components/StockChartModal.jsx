@@ -7,6 +7,7 @@ import { X, BarChart3, LineChart as LineChartIcon, Activity, CandlestickChart, A
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { fetchSymbolPrices } from '../services/api';
+import { useTheme } from '../context/ThemeContext';
 
 const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
@@ -23,6 +24,10 @@ const CustomTooltip = ({ active, payload }) => {
 };
 
 const StockChartModal = ({ stock, period, onClose }) => {
+    const { effectiveTheme } = useTheme();
+    const isLight = effectiveTheme === 'light';
+    const chartGridStroke = isLight ? '#e2e8f0' : '#374151';
+    const chartAxisStroke = isLight ? '#64748b' : '#9ca3af';
     const [chartType, setChartType] = useState('candlestick');
     const [ohlcvData, setOhlcvData] = useState(null);
     const [candleLoading, setCandleLoading] = useState(false);
@@ -129,26 +134,26 @@ const StockChartModal = ({ stock, period, onClose }) => {
             const chart = lw.createChart(container, {
                 layout: {
                     background: { type: 'solid', color: 'transparent' },
-                    textColor: '#d1d5db',
+                    textColor: isLight ? '#334155' : '#d1d5db',
                 },
                 grid: {
-                    vertLines: { color: 'rgba(255,255,255,0.05)' },
-                    horzLines: { color: 'rgba(255,255,255,0.05)' },
+                    vertLines: { color: isLight ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.05)' },
+                    horzLines: { color: isLight ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.05)' },
                 },
                 crosshair: {
                     mode: lw.CrosshairMode.Normal,
                     vertLine: {
-                        width: 1, color: 'rgba(255,255,255,0.2)',
-                        style: lw.LineStyle.Dashed, labelBackgroundColor: '#0f172a',
+                        width: 1, color: isLight ? 'rgba(15,23,42,0.25)' : 'rgba(255,255,255,0.2)',
+                        style: lw.LineStyle.Dashed, labelBackgroundColor: isLight ? '#1e293b' : '#0f172a',
                     },
                     horzLine: {
-                        width: 1, color: 'rgba(255,255,255,0.2)',
-                        style: lw.LineStyle.Dashed, labelBackgroundColor: '#0f172a',
+                        width: 1, color: isLight ? 'rgba(15,23,42,0.25)' : 'rgba(255,255,255,0.2)',
+                        style: lw.LineStyle.Dashed, labelBackgroundColor: isLight ? '#1e293b' : '#0f172a',
                     },
                 },
-                rightPriceScale: { borderColor: 'rgba(255,255,255,0.1)' },
+                rightPriceScale: { borderColor: isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.1)' },
                 timeScale: {
-                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderColor: isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.1)',
                     barSpacing: 10,
                     rightOffset: 3,
                     timeVisible: false,
@@ -164,7 +169,7 @@ const StockChartModal = ({ stock, period, onClose }) => {
                             return '';
                         }
                         if (isNaN(d.getTime())) return '';
-                        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                         return `${d.getDate()} ${months[d.getMonth()]}`;
                     },
                 },
@@ -394,7 +399,7 @@ const StockChartModal = ({ stock, period, onClose }) => {
                 toolTipRef.current = null;
             }
         };
-    }, [chartType, stock, period]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [chartType, stock, period, isLight]); // eslint-disable-line react-hooks/exhaustive-deps
 
     if (!stock) return null;
 
@@ -468,16 +473,16 @@ const StockChartModal = ({ stock, period, onClose }) => {
                                 {candleLoading && (
                                     <div className="chart-skeleton" style={{ position: 'absolute', inset: 0, zIndex: 5 }} />
                                 )}
-                                    <div
-                                        ref={chartContainerRef}
-                                        className="chart-container"
-                                        style={{ width: '100%', height: chartHeight }}
-                                    />
-                                    {!candleLoading && !ohlcvData && (
-                                        <div className="flex items-center justify-center" style={{ position: 'absolute', inset: 0 }}>
-                                            <p className="text-gray-500 text-sm">No price data available for this period.</p>
-                                        </div>
-                                    )}
+                                <div
+                                    ref={chartContainerRef}
+                                    className="chart-container"
+                                    style={{ width: '100%', height: chartHeight }}
+                                />
+                                {!candleLoading && !ohlcvData && (
+                                    <div className="flex items-center justify-center" style={{ position: 'absolute', inset: 0 }}>
+                                        <p className="text-gray-500 text-sm">No price data available for this period.</p>
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             <ResponsiveContainer width="100%" height={chartHeight}>
@@ -489,9 +494,9 @@ const StockChartModal = ({ stock, period, onClose }) => {
                                                 <stop offset="95%" stopColor={isPositive ? "#10b981" : "#ef4444"} stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                                        <XAxis dataKey="date" stroke="#9ca3af" height={40} />
-                                        <YAxis stroke="#9ca3af" domain={['dataMin - 5', 'dataMax + 5']} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} />
+                                        <XAxis dataKey="date" stroke={chartAxisStroke} height={40} />
+                                        <YAxis stroke={chartAxisStroke} domain={['dataMin - 5', 'dataMax + 5']} />
                                         <RechartsTooltip content={<CustomTooltip />} />
                                         <Area
                                             type="monotone"
@@ -504,9 +509,9 @@ const StockChartModal = ({ stock, period, onClose }) => {
                                 )}
                                 {chartType === 'line' && (
                                     <ComposedChart data={sortedChartData}>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                                        <XAxis dataKey="date" stroke="#9ca3af" height={40} />
-                                        <YAxis stroke="#9ca3af" domain={['dataMin - 5', 'dataMax + 5']} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} />
+                                        <XAxis dataKey="date" stroke={chartAxisStroke} height={40} />
+                                        <YAxis stroke={chartAxisStroke} domain={['dataMin - 5', 'dataMax + 5']} />
                                         <RechartsTooltip content={<CustomTooltip />} />
                                         <Line
                                             type="monotone"
@@ -519,9 +524,9 @@ const StockChartModal = ({ stock, period, onClose }) => {
                                 )}
                                 {chartType === 'bar' && (
                                     <BarChart data={sortedChartData}>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                                        <XAxis dataKey="date" stroke="#9ca3af" height={40} />
-                                        <YAxis stroke="#9ca3af" domain={['dataMin - 5', 'dataMax + 5']} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} />
+                                        <XAxis dataKey="date" stroke={chartAxisStroke} height={40} />
+                                        <YAxis stroke={chartAxisStroke} domain={['dataMin - 5', 'dataMax + 5']} />
                                         <RechartsTooltip content={<CustomTooltip />} />
                                         <Bar
                                             dataKey="price"

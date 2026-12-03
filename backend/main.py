@@ -6,6 +6,7 @@ import math
 import re
 import time
 import uuid
+from datetime import datetime
 from contextlib import asynccontextmanager
 from pathlib import Path
 from pydantic import BaseModel
@@ -17,11 +18,13 @@ from fastapi.responses import JSONResponse
 import httpx
 import pandas as pd
 import io
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Any
 
 from backend.logging_config import setup_logging
 from backend.core.backtester import Backtester
 from backend.core.data_provider import DataProvider
+from backend.core.stock_service import StockService
+from backend.core.ai_chart_service import AIChartService, parse_tradingview_url
 from backend.models.schemas import BacktestReport
 from backend.config import Limits, Paths, is_render, PERSISTENCE_ENABLED, WORKER_URL, DATABASE_URL, PERSISTENCE_TIMEOUT
 from backend.storage import FileHashCache, JobStorage, compute_file_hash, generate_run_id
@@ -100,6 +103,9 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 Paths.ensure_dirs()
+
+from backend.routes.terminal_router import router as terminal_router
+app.include_router(terminal_router)
 
 persistence_backend: PersistenceBackend = NullBackend()
 
@@ -230,6 +236,140 @@ async def get_symbol_prices(symbol: str, start: str = None, end: str = None):
     return {"symbol": symbol, "prices": []}
 
 
+@app.get("/api/stock/{symbol}/fundamental")
+async def get_stock_fundamental_route(symbol: str):
+    """Return comprehensive live fundamentals for a stock (P/E, Market Cap, 52W range, EPS, etc.)."""
+    try:
+        data = await asyncio.wait_for(
+            asyncio.to_thread(StockService.get_stock_fundamentals, symbol),
+            timeout=20
+        )
+        return data
+    except Exception as e:
+        logger.warning("get_stock_fundamental_route failed for %s: %s", symbol, e)
+        return {
+            "symbol": symbol,
+            "name": symbol,
+            "price": 0.0,
+            "change": 0.0,
+            "changePercent": 0.0,
+            "sector": "Unknown",
+            "marketCap": "N/A"
+        }
+
+
+class GlanceRequest(BaseModel):
+    symbol: Optional[str] = None
+    exchange: Optional[str] = None
+    entry_price: Optional[float] = None
+    signal_date: Optional[str] = None
+    mode: Optional[str] = "short_term"
+    tradingview_url: Optional[str] = None
+
+
+class AnalyzeChartRequest(BaseModel):
+    query: Optional[str] = ""
+    mode: Optional[str] = "short_term"
+    image: Optional[str] = None
+    user_profile: Optional[Dict[str, Any]] = None
+
+
+@app.post("/api/ai/glance")
+async def get_trade_glance_route(req: GlanceRequest):
+    """Fast on-demand trade glance for Table Rows and TradingView deep-links."""
+    try:
+        symbol = req.symbol
+        exchange = req.exchange
+
+        if req.tradingview_url:
+            parsed = parse_tradingview_url(req.tradingview_url)
+            symbol = parsed["symbol"]
+            exchange = parsed["exchange"]
+
+        if not symbol:
+            raise HTTPException(status_code=400, detail="Symbol or TradingView URL is required")
+
+        data = await AIChartService.get_trade_glance(
+            symbol=symbol,
+            exchange=exchange,
+            entry_price=req.entry_price,
+            signal_date=req.signal_date,
+            mode=req.mode or "short_term"
+        )
+        return data
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.warning("get_trade_glance_route failed for %s: %s", req.symbol, e)
+        raise HTTPException(status_code=500, detail=f"Failed to generate glance: {str(e)}")
+
+
+@app.post("/api/ai/analyze-chart")
+async def analyze_chart_route(req: AnalyzeChartRequest):
+    """Multi-modal chart analyzer for custom TradingView URLs, search queries, and PNG screenshots."""
+    try:
+        data = await AIChartService.analyze_chart(
+            query=req.query or "",
+            mode=req.mode or "short_term",
+            image_data=req.image,
+            user_profile=req.user_profile
+        )
+        return data
+    except Exception as e:
+        logger.warning("analyze_chart_route failed for query %s: %s", req.query, e)
+        raise HTTPException(status_code=500, detail=f"Failed to analyze chart: {str(e)}")
+
+
+
+@app.get("/api/benchmark/history")
+async def get_benchmark_history_route(start: str = "2020-01-01", end: str = None, benchmark: str = "^NSEI"):
+    """Return historical performance series for benchmark comparison (e.g. Nifty 50)."""
+    if not end:
+        end = datetime.now().strftime("%Y-%m-%d")
+    try:
+        data = await asyncio.wait_for(
+            asyncio.to_thread(StockService.get_benchmark_series, start, end, benchmark),
+            timeout=25
+        )
+        return {"benchmark": benchmark, "series": data}
+    except Exception as e:
+        logger.warning("get_benchmark_history_route failed: %s", e)
+        return {"benchmark": benchmark, "series": []}
+
+
+@app.get("/api/entry-modes")
+def get_entry_modes_route():
+    """Return available entry modes and detailed descriptions for realistic execution modeling."""
+    return {
+        "modes": [
+            {
+                "id": "next_close",
+                "name": "Next Day Close (Default)",
+                "description": "Enters at the next trading day's closing price. Safe baseline for EOD signal execution.",
+                "badge": "Standard"
+            },
+            {
+                "id": "next_open",
+                "name": "Next Day Open",
+                "description": "Enters at the market open following the signal day. Realistic for pre-market orders.",
+                "badge": "Popular"
+            },
+            {
+                "id": "same_close",
+                "name": "Same Day Close (Intraday/EOD)",
+                "description": "Enters on the signal date itself near market close (3:15 PM - 3:30 PM).",
+                "badge": "BTST / Swing"
+            },
+            {
+                "id": "next_avg",
+                "name": "Next Day Midpoint (Avg)",
+                "description": "Enters at the average of Next Day Open and Close prices. Models staggered fills.",
+                "badge": "Balanced"
+            }
+        ]
+    }
+
+
 def _clean_nan(obj):
     if isinstance(obj, float) and math.isnan(obj):
         return None
@@ -339,10 +479,10 @@ async def _handle_backtest(
         try:
             from backend.core.data_provider import DataProvider
             cached_latest_ts = cached.get("latest_price_ts")
-            if progress_callback:
-                await progress_callback(0, 1, "Refreshing latest prices...")
             if cached_latest_ts is None or time.time() - cached_latest_ts > 300:
                 logger.info("L1 cache stale — refreshing latest prices")
+                if progress_callback:
+                    await progress_callback(0, 1, "Refreshing latest prices...")
                 all_symbols = list(set(t.get("symbol") for t in cached.get("trades", []) if t.get("status") == "Success"))
                 if all_symbols:
                     fresh_prices = await asyncio.to_thread(DataProvider.get_latest_prices_batch, all_symbols)
@@ -355,15 +495,6 @@ async def _handle_backtest(
                                 t["latest_price_date"] = date_str
                                 if t.get("entry_price") and t["entry_price"] > 0:
                                     t["latest_price_return"] = round(((price - t["entry_price"]) / t["entry_price"]) * 100, 2)
-                                    logger.debug(
-                                        "[DIAG L1] latest_price_return for %s: price=%s, entry_price=%s, return=%s",
-                                        t.get("symbol"), price, t["entry_price"], t["latest_price_return"]
-                                    )
-                                else:
-                                    logger.debug(
-                                        "[DIAG L1] latest_price_return SKIPPED for %s: entry_price=%s (type=%s, truthy=%s)",
-                                        t.get("symbol"), t.get("entry_price"), type(t.get("entry_price")).__name__, bool(t.get("entry_price"))
-                                    )
                                 latest_dates.append(date_str)
                     if latest_dates:
                         cached["latest_price_date"] = max(latest_dates)
@@ -429,10 +560,14 @@ async def _handle_backtest(
                             if exit_key in results:
                                 trade[exit_key] = results[exit_key]
                         # Extract additional stored fields
-                        for field in ("signal_close_price", "max_high_date", "max_low_date"):
+                        for field in ("signal_close_price", "max_high_date", "max_low_date", "daily_week", "btst_return_1d", "btst_high_return_1d"):
                             if field in results:
                                 trade[field] = results[field]
                         trades.append(trade)
+
+                    # Upgrade older L2 cached uploads cleanly if daily_week is missing
+                    if any(t.get("status") == "Success" and not t.get("daily_week") for t in trades):
+                        await Backtester.hydrate_daily_week_on_trades(trades)
 
                     # Refresh latest prices
                     from backend.core.data_provider import DataProvider
@@ -949,4 +1084,319 @@ async def admin_revoke_sessions(body: dict, admin=Depends(get_admin_user)):
     if result is None:
         raise HTTPException(status_code=502, detail="Admin service unavailable")
     return result
+
+
+# ── Live Forward Portfolio Tracker Endpoints ───────────────────────────────
+
+from backend.core.portfolio_tracker import evaluate_deployed_portfolio, resolve_fill_price
+
+@app.post("/api/portfolios/deploy")
+async def deploy_portfolio(body: dict, authorization: str = Header(None)):
+    user_id = "local_trader"
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ")
+        user = await _validate_token(token)
+        if user:
+            user_id = user["id"]
+            
+    portfolio_data = body.get("portfolio", {})
+    positions_data = body.get("positions", [])
+    
+    if not positions_data:
+        raise HTTPException(status_code=400, detail="Portfolio must contain at least one position")
+        
+    portfolio_data["user_id"] = user_id
+    deploy_date = portfolio_data.get("deployment_date", datetime.now().strftime("%Y-%m-%d"))
+    entry_mode = portfolio_data.get("entry_mode", "next_open")
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    
+    is_queued = deploy_date > today_str or portfolio_data.get("status") == "PENDING"
+    if is_queued:
+        portfolio_data["status"] = "PENDING"
+        for pos in positions_data:
+            pos["status"] = "PENDING_FILL"
+    
+    # Resolve exact entry fill prices for deployment date
+    for pos in positions_data:
+        if not pos.get("entry_price") or float(pos.get("entry_price", 0)) <= 0:
+            fill_p = await resolve_fill_price(pos["symbol"], deploy_date, entry_mode)
+            if fill_p > 0:
+                pos["entry_price"] = fill_p
+                pos["allocated_amount"] = round(fill_p * int(pos.get("shares", 1)), 2)
+                
+    # Save to persistence if enabled
+    pid = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            pid = await persistence_backend.save_deployed_portfolio(portfolio_data, positions_data)
+        except Exception as e:
+            logger.warning("Failed to save portfolio to DB: %s", e)
+            
+    if not pid:
+        pid = portfolio_data.get("id") or str(uuid.uuid4())
+        portfolio_data["id"] = pid
+        
+    # Evaluate initial state
+    evaluated = await evaluate_deployed_portfolio(portfolio_data, positions_data)
+    return evaluated
+
+
+@app.get("/api/portfolios/deployed")
+async def list_deployed_portfolios(authorization: str = Header(None)):
+    user_id = "local_trader"
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ")
+        user = await _validate_token(token)
+        if user:
+            user_id = user["id"]
+            
+    raw_list = []
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            raw_list = await persistence_backend.list_deployed_portfolios(user_id)
+        except Exception as e:
+            logger.warning("Failed to list portfolios from DB: %s", e)
+            
+    evaluated_list = []
+    for item in raw_list:
+        try:
+            eval_item = await evaluate_deployed_portfolio(item, item.get("positions", []))
+            evaluated_list.append(eval_item)
+        except Exception as e:
+            logger.warning("Error evaluating portfolio %s: %s", item.get("id"), e)
+            evaluated_list.append(item)
+            
+    return {"portfolios": evaluated_list}
+
+
+@app.get("/api/portfolios/deployed/{portfolio_id}")
+async def get_deployed_portfolio_detail(portfolio_id: str, authorization: str = Header(None)):
+    user_id = "local_trader"
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ")
+        user = await _validate_token(token)
+        if user:
+            user_id = user["id"]
+            
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    evaluated = await evaluate_deployed_portfolio(portfolio, portfolio.get("positions", []))
+    return evaluated
+
+
+@app.post("/api/portfolios/deployed/{portfolio_id}/refresh")
+async def refresh_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    user_id = "local_trader"
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ")
+        user = await _validate_token(token)
+        if user:
+            user_id = user["id"]
+            
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    evaluated = await evaluate_deployed_portfolio(portfolio, portfolio.get("positions", []))
+    
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.update_deployed_portfolio(
+                portfolio_id=portfolio_id,
+                status=evaluated.get("status", "ACTIVE"),
+                metrics=evaluated.get("metrics", {}),
+                positions=evaluated.get("positions", [])
+            )
+        except Exception as e:
+            logger.warning("Failed to update portfolio in DB: %s", e)
+            
+    return evaluated
+
+
+@app.delete("/api/portfolios/deployed/{portfolio_id}")
+async def delete_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    user_id = "local_trader"
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ")
+        user = await _validate_token(token)
+        if user:
+            user_id = user["id"]
+            
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.delete_deployed_portfolio(portfolio_id, user_id)
+        except Exception as e:
+            logger.warning("Failed to delete portfolio %s: %s", portfolio_id, e)
+            
+    return {"deleted": True, "id": portfolio_id}
+
+
+@app.post("/api/portfolios/deployed/{portfolio_id}/pause")
+async def pause_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    portfolio["status"] = "PAUSED"
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.update_deployed_portfolio(
+                portfolio_id=portfolio_id,
+                status="PAUSED",
+                metrics=portfolio.get("metrics", {}),
+                positions=portfolio.get("positions", [])
+            )
+        except Exception as e:
+            logger.warning("Failed to pause portfolio in DB: %s", e)
+            
+    return {"id": portfolio_id, "status": "PAUSED"}
+
+
+@app.post("/api/portfolios/deployed/{portfolio_id}/resume")
+async def resume_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    portfolio["status"] = "ACTIVE"
+    evaluated = await evaluate_deployed_portfolio(portfolio, portfolio.get("positions", []))
+    
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.update_deployed_portfolio(
+                portfolio_id=portfolio_id,
+                status=evaluated.get("status", "ACTIVE"),
+                metrics=evaluated.get("metrics", {}),
+                positions=evaluated.get("positions", [])
+            )
+        except Exception as e:
+            logger.warning("Failed to resume portfolio in DB: %s", e)
+            
+    return evaluated
+
+
+@app.post("/api/portfolios/deployed/{portfolio_id}/square-off")
+async def square_off_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    # Evaluate first to get latest CMP
+    evaluated = await evaluate_deployed_portfolio(portfolio, portfolio.get("positions", []))
+    positions = evaluated.get("positions", [])
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    
+    # Close all active positions
+    for p in positions:
+        if p.get("status") != "EXITED":
+            entry_price = float(p.get("entry_price", 0))
+            cmp_price = float(p.get("current_price", entry_price))
+            shares = int(p.get("shares", 0))
+            
+            p["status"] = "EXITED"
+            p["exit_date"] = today_str
+            p["exit_price"] = cmp_price
+            p["exit_reason"] = "MANUAL_SQUARE_OFF"
+            p["realized_pnl"] = round((cmp_price - entry_price) * shares, 2)
+            p["realized_return_pct"] = round(((cmp_price - entry_price) / entry_price) * 100, 2) if entry_price > 0 else 0
+            
+    final_evaluated = await evaluate_deployed_portfolio(evaluated, positions)
+    final_evaluated["status"] = "COMPLETED"
+    
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.update_deployed_portfolio(
+                portfolio_id=portfolio_id,
+                status="COMPLETED",
+                metrics=final_evaluated.get("metrics", {}),
+                positions=positions
+            )
+        except Exception as e:
+            logger.warning("Failed to square off portfolio in DB: %s", e)
+            
+    return final_evaluated
+
+
+class DailyWeekHydrateRequest(BaseModel):
+    trades: List[Dict[str, Any]]
+
+
+@app.post("/api/backtest/daily-week")
+async def hydrate_daily_week_endpoint(req: DailyWeekHydrateRequest):
+    """Hydrate D+1..D+5 daily bars on existing/cached trades without re-uploading CSV."""
+    if not isinstance(req.trades, list):
+        raise HTTPException(status_code=400, detail="trades must be a list")
+    limited = [dict(t) for t in req.trades[:min(Limits.MAX_SIGNALS, 5000)]]
+    hydrated = await Backtester.hydrate_daily_week_on_trades(limited)
+    return {"trades": hydrated}
+
+
+@app.post("/api/portfolios/deployed/{portfolio_id}/force-fill")
+async def force_fill_deployed_portfolio(portfolio_id: str, authorization: str = Header(None)):
+    portfolio = None
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            portfolio = await persistence_backend.get_deployed_portfolio(portfolio_id)
+        except Exception as e:
+            logger.warning("Failed to get portfolio %s: %s", portfolio_id, e)
+            
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+        
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    portfolio["deployment_date"] = today_str
+    portfolio["status"] = "ACTIVE"
+    
+    positions = portfolio.get("positions", [])
+    for p in positions:
+        p["status"] = "ACTIVE"
+        
+    evaluated = await evaluate_deployed_portfolio(portfolio, positions)
+    
+    if PERSISTENCE_ENABLED and persistence_backend:
+        try:
+            await persistence_backend.update_deployed_portfolio(
+                portfolio_id=portfolio_id,
+                status=evaluated.get("status", "ACTIVE"),
+                metrics=evaluated.get("metrics", {}),
+                positions=evaluated.get("positions", [])
+            )
+        except Exception as e:
+            logger.warning("Failed to force fill portfolio in DB: %s", e)
+            
+    return evaluated
+
+
 

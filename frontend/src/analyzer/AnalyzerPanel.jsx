@@ -85,23 +85,23 @@ export default function AnalyzerPanel({ report, capital, onCapitalChange, panelS
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="w-[420px] max-w-[90vw] h-full bg-gray-950 border-l border-[#252940] shadow-2xl shadow-black/60 flex flex-col"
+          className="w-[420px] max-w-[90vw] h-full bg-white dark:bg-gray-950 border-l border-slate-200 dark:border-[#252940] shadow-2xl shadow-black/30 dark:shadow-black/60 flex flex-col text-slate-900 dark:text-white"
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-[#252940] shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-[#252940] shrink-0">
             <div className="flex items-center gap-2">
-              <ChartBar size={16} className="text-emerald-400" />
-              <h2 className="text-sm font-semibold text-white">Trade Analyzer</h2>
+              <ChartBar size={16} className="text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Trade Analyzer</h2>
             </div>
             <button
               onClick={onClose}
               title="Close analyzer panel"
-              className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-colors"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-gray-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="px-4 py-3 border-b border-white/5 shrink-0">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-white/5 shrink-0">
             <RiskControlBar
               capital={capital || 100000}
               riskPercent={riskPercent}
@@ -114,15 +114,15 @@ export default function AnalyzerPanel({ report, capital, onCapitalChange, panelS
             />
           </div>
 
-          <div className="flex gap-1 bg-gray-800/30 border border-white/5 rounded-xl p-1 mx-4 mt-3 shrink-0">
+          <div className="flex gap-1 bg-slate-100 dark:bg-gray-800/30 border border-slate-200 dark:border-white/5 rounded-xl p-1 mx-4 mt-3 shrink-0">
             {TABS.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center justify-center gap-1.5 flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center justify-center gap-1.5 flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeTab === tab.key
                     ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-white/5'
                 }`}
               >
                 <tab.icon size={14} />

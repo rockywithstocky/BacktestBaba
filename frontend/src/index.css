@@ -2,9 +2,10 @@
 
 @import "tailwindcss";
 @config "../tailwind.config.js";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ================================
-   CSS Custom Properties
+   CSS Custom Properties (Dark Default)
    ================================ */
 :root {
   /* Premium Color Palette */
@@ -17,6 +18,33 @@
   --color-accent-pink: #ec4899;
   --color-accent-orange: #f97316;
 
+  /* Semantic Surfaces & Typography (Dark) */
+  --bg-canvas: linear-gradient(135deg, #0b1120 0%, #111827 55%, #0f172a 100%);
+  --bg-surface: rgba(15, 23, 42, 0.85);
+  --bg-surface-solid: #111827;
+  --bg-card: rgba(30, 41, 59, 0.65);
+  --bg-card-solid: #1e293b;
+  --bg-card-subtle: rgba(17, 24, 39, 0.55);
+  --bg-control: rgba(255, 255, 255, 0.05);
+  --bg-control-hover: rgba(255, 255, 255, 0.1);
+  --bg-input: rgba(17, 24, 39, 0.65);
+  --bg-table-head: rgba(17, 24, 39, 0.95);
+  --bg-table-hover: rgba(255, 255, 255, 0.05);
+  --bg-modal-overlay: rgba(0, 0, 0, 0.8);
+  --bg-modal: rgba(17, 24, 39, 0.97);
+  --bg-tooltip: rgba(15, 23, 42, 0.96);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --scrollbar-track: rgba(15, 23, 42, 0.5);
+  --scrollbar-thumb-border: rgba(15, 23, 42, 0.5);
+
   /* Glass Effects */
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
@@ -26,19 +54,61 @@
   --shadow-glow-blue: 0 0 30px rgba(59, 130, 246, 0.3);
   --shadow-glow-purple: 0 0 30px rgba(139, 92, 246, 0.3);
   --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.25);
 
   /* Typography */
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color-scheme: dark;
-  color: rgba(255, 255, 255, 0.87);
+  color: var(--text-primary);
 
   /* Optimizations */
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ================================
+   Light Theme Tokens
+   ================================ */
+html.light,
+html[data-theme="light"] {
+  --bg-canvas: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 55%, #eef2f7 100%);
+  --bg-surface: rgba(255, 255, 255, 0.9);
+  --bg-surface-solid: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-solid: #ffffff;
+  --bg-card-subtle: #f8fafc;
+  --bg-control: rgba(15, 23, 42, 0.04);
+  --bg-control-hover: rgba(15, 23, 42, 0.08);
+  --bg-input: #ffffff;
+  --bg-table-head: rgba(241, 245, 249, 0.98);
+  --bg-table-hover: rgba(59, 130, 246, 0.06);
+  --bg-modal-overlay: rgba(15, 23, 42, 0.45);
+  --bg-modal: #ffffff;
+  --bg-tooltip: rgba(255, 255, 255, 0.98);
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb-border: #f1f5f9;
+
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-hover: rgba(248, 250, 252, 0.95);
+  --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.06);
+
+  color-scheme: light;
+  color: var(--text-primary);
 }
 
 /* ================================
@@ -129,12 +199,12 @@
 }
 
 .glass-card {
-  background: rgba(30, 41, 59, 0.6);
+  background: var(--bg-card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-card);
 }
 
 /* ================================
@@ -174,8 +244,9 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  background: var(--bg-canvas);
   background-attachment: fixed;
+  color: var(--text-primary);
   overflow-x: hidden;
 }
 
@@ -186,14 +257,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--scrollbar-track);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent-purple) 100%);
   border-radius: 10px;
-  border: 2px solid rgba(15, 23, 42, 0.5);
+  border: 2px solid var(--scrollbar-thumb-border);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -204,9 +275,7 @@ body {
    App Container
    ================================ */
 .app-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 2rem;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -252,7 +321,7 @@ h6 {
 }
 
 .subtitle {
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 1.125rem;
   font-weight: 400;
 }
@@ -295,10 +364,10 @@ h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-control);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 500;
@@ -309,11 +378,11 @@ h6 {
 }
 
 .back-btn:hover {
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+  background: var(--bg-control-hover);
+  border-color: var(--border-strong);
   transform: translateX(-4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 /* ================================
